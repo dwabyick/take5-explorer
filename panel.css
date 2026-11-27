@@ -266,3 +266,9 @@
     background: ButtonText;
   }
 }
+
+.take5-parameters {margin: .8rem 0; color: var(--panel-ink);}
+.take5-parameters dl {display: grid; grid-template-columns: repeat(auto-fit,minmax(11rem,1fr)); gap: .6rem;}
+.take5-parameters dl div {border-bottom: 1px solid var(--panel-line); padding: .3rem;}
+.take5-parameters dt {font-size: .8rem; color: var(--panel-muted);}
+.take5-parameters dd {margin: .15rem 0 0; font-variant-numeric: tabular-nums;}

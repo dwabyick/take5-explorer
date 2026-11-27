@@ -1,8 +1,12 @@
 import React, { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import factory from "./factory.json";
+import officialDemos from "./catalog/official-demos.json";
 import publishedClips from "./catalog/previews.json";
-import { groups, lessons } from "./lessons";
+import { lessons } from "./lessons";
+import Panel from "./Panel";
+import { decodeFactoryControls } from "./factory-controls";
+import { decodeFactoryMatrix } from "./factory-matrix";
 import { decodeBank, auditionMessage, byteChanges } from "./sysex";
 import { storage, download } from "./storage";
 import { requestDump, fingerprint, soundFingerprint, wait } from "./midi";
@@ -18,49 +22,13 @@ const generatedBanks = import.meta.glob("./generated/factory.json", { eager: tru
 const bundled = Object.fromEntries((generatedBanks["./generated/factory.json"] || []).map(row => {
   const frame = Uint8Array.from(atob(row.frame), char => char.charCodeAt(0));
   const [program] = decodeBank(frame);
-  return [row.id, {frame, bytes:program.bytes, soundHash:row.soundHash, clipId:"factory-"+row.hash}];
+  return [row.id, { frame, bytes: program.bytes, soundHash: row.soundHash, clipId: "factory-" + row.hash }];
 }));
-function Keybed() {
-  // F through C across the Take 5's 44-key keyboard.
-  return <div className="keybed" aria-hidden="true"><div className="wheels"><i/><i/></div>
-    {Array.from({length:26}, (_,i) => <i key={i} className={i<25 && [0,1,2,4,5].includes(i%7) ? "white sharp" : "white"}/>)}</div>;
-}
 const stocks = factory.map((p) => ({ ...p, source: "Factory" }));
 const libraries = ["Lessons", "Factory", "My patches"];
 const fmtSlot = (bank, slot) =>
   ((bank % 16) + 1).toString(36).toUpperCase() +
   String(slot + 1).padStart(2, "0");
-function Knob({ label, value, active, onClick }) {
-  const angle = value == null ? 0 : -135 + value * 2.7;
-  return (
-    <button
-      className={"knob " + (active ? "lit" : "")}
-      onClick={onClick}
-      aria-pressed={active}
-    >
-      <svg viewBox="0 0 52 52" aria-hidden="true">
-        <path
-          d="M9 43a24 24 0 1 1 34 0"
-          fill="none"
-          stroke="#758078"
-          strokeDasharray="1.3 4.1"
-          strokeWidth="2"
-        />
-        <circle cx="26" cy="26" r="18.5" fill="#39413e" stroke="#727c73" />
-        {value != null && (
-          <path
-            d="M26 10v12"
-            stroke="#f5db94"
-            strokeWidth="3"
-            transform={"rotate(" + angle + " 26 26)"}
-          />
-        )}
-      </svg>
-      <span>{label}</span>
-      <small>{value == null ? "—" : Math.round(value) + "%"}</small>
-    </button>
-  );
-}
 export function App({
   initialId = globalThis.location?.hash.slice(1) || "",
 } = {}) {
@@ -122,6 +90,7 @@ export function App({
     p?.source === "My patches" && p.soundHash
       ? catalog.filter((stock) => stock.soundHash === p.soundHash)
       : [];
+  const officialDemo = officialDemos[p?.source === "Factory" ? id : stockMatches[0]?.id];
   const clipKey = p?.clipId || id;
   const matchedStock = stockMatches.find(
     (stock) => publishedClips[stock.id]?.version === stock.clipId,
@@ -483,9 +452,11 @@ export function App({
     pin?.bytes && p?.bytes && pin.bytes.length === p.bytes.length
       ? byteChanges(pin.bytes, p.bytes)
       : null;
-  const values =
-    p?.values ||
-    Object.fromEntries(
+  const decoded = p?.bytes ? decodeFactoryControls(p.bytes) : null;
+  const values = {
+    ...(decoded?.values || {}),
+    ...(p?.values || {}),
+    ...Object.fromEntries(
       Object.entries(mappings)
         .filter(([key, m]) => p?.bytes?.length === m.length)
         .map(([key, m]) => [
@@ -498,7 +469,8 @@ export function App({
             ),
           ),
         ]),
-    );
+      ),
+  };
   async function calibrate() {
     const [diff] = changes;
     if (diff.offset >= 195 && diff.offset < 215)
@@ -541,8 +513,18 @@ export function App({
     });
     download(await zipFiles(files), "take-five-recordings.zip");
   }
-  const insights = explain(values);
-  const selectedRoute = p?.routes?.find((r) => r.slot === route);
+  const insights = explain(decoded?.controls["Envelope routing"]?.raw === 2 ? {...values, Attack: undefined, Release: undefined} : values);
+  const matrix = p?.bytes ? decodeFactoryMatrix(p.bytes) : null;
+  const targetKeys = {
+    "LFO 1 Amount": "Amount", "LFO 1 Freq": "Rate",
+    "Osc 1 Level": "Osc 1", "Osc 2 Level": "Osc 2", "Sub Level": "Sub",
+    "Env 2 Attack": "Attack", "Env 2 Decay": "Decay", "Env 2 Release": "Release",
+  };
+  const routes = p?.routes ?? matrix?.map(({slot, source, amount, destination}) => ({
+    slot, source, depth: amount, target: targetKeys[destination] ?? destination,
+    path: destination,
+  }));
+  const selectedRoute = routes?.find((r) => r.slot === route);
   function arrow(event) {
     if (
       !["ArrowDown", "ArrowUp"].includes(event.key) ||
@@ -884,14 +866,13 @@ export function App({
                     </>
                   )}
                   <button onClick={() => showDemos(!demos)}>
-                    {demos ? "Close" : "Listen to"} Sequential’s factory demo
-                    playlist
+                    {demos ? "Close demo" : officialDemo ? "Play Sequential’s demo" : "Open factory demo playlist"}
                   </button>
                   {demos && (
                     <iframe
                       title="Sequential factory audio demos"
                       height="190"
-                      src="https://w.soundcloud.com/player/?url=https%3A%2F%2Fapi.soundcloud.com%2Fplaylists%2F1304432476&amp;auto_play=false"
+                      src={"https://w.soundcloud.com/player/?url=" + encodeURIComponent(officialDemo?.url ?? "https://api.soundcloud.com/playlists/1304432476") + "&auto_play=false"}
                     />
                   )}
                   <p>
@@ -904,49 +885,15 @@ export function App({
                   </p>
                 </div>
               )}
-              <section className="panel" aria-label="Take 5 panel">
-                <div className="panelbrand">
-                  TAKE <b>5</b>
-                  <small>
-                    {p.values
-                      ? "Teaching example · knob positions"
-                      : Object.keys(values).length
-                        ? "Locally calibrated controls"
-                        : "Control positions awaiting verified data"}
-                  </small>
-                </div>
-                <div className="sections">
-                  {Object.entries(groups).map(([group, keys]) => (
-                    <section key={group}>
-                      <h3>{group}</h3>
-                      <div className="dials">
-                        {keys.map((key) => (
-                          <Knob
-                            key={key}
-                            label={key}
-                            value={values[key]}
-                            active={
-                              control === key || selectedRoute?.target === key
-                            }
-                            onClick={() => {
-                              inspect(key);
-                              setRoute(null);
-                            }}
-                          />
-                        ))}
-                      </div>
-                    </section>
-                  ))}
-                </div>
-                <Keybed/>
-              </section>
+              <Panel p={p} values={values} controls={decoded?.controls} control={control}
+                selectedRoute={selectedRoute} onControl={(key) => { inspect(key); setRoute(null); }} />
               {control && (
                 <p className="detail">
                   {control} ·{" "}
-                  {values[control] == null
+                  {decoded?.controls[control]?.display ?? decoded?.controls[control]?.raw ?? (values[control] == null
                     ? "Value unavailable"
-                    : Math.round(values[control]) + "%"}
-                  {(p.routes || [])
+                    : Math.round(values[control]) + "%")}
+                  {(routes || [])
                     .filter((r) => r.target === control)
                     .map((r) => " · Slot " + r.slot + " from " + r.source)
                     .join("")}
@@ -955,7 +902,7 @@ export function App({
               <div className="bottom">
                 <section>
                   <h2>Modulation matrix</h2>
-                  {p.routes ? (
+                  {routes ? (
                     <>
                       <table>
                         <thead>
@@ -968,7 +915,7 @@ export function App({
                           </tr>
                         </thead>
                         <tbody>
-                          {p.routes.map((r) => (
+                          {routes.map((r) => (
                             <tr key={r.slot}>
                               <td>{r.slot}</td>
                               <td>{r.source}</td>
@@ -993,9 +940,7 @@ export function App({
                                     inspect("");
                                   }}
                                 >
-                                  {r.target === "Amount"
-                                    ? "LFO 1 amount"
-                                    : r.target}{" "}
+                                  {r.target === "Amount" ? "LFO 1 amount" : r.path ?? r.target}{" "}
                                   ↗
                                 </button>
                               </td>
@@ -1015,10 +960,10 @@ export function App({
                           checked={allSlots}
                           onChange={(e) => showAll(e.target.checked)}
                         />{" "}
-                        Show empty slots
+                        Show slots without an active route
                       </label>
                       {allSlots && (
-                        <p>Slots {p.routes.length + 1}–16 · Unassigned</p>
+                        <p>Slots {Array.from({ length: 16 }, (_, i) => i + 1).filter(slot => !routes.some(r => r.slot === slot)).join(", ") || "none"} · No active route</p>
                       )}
                     </>
                   ) : (
@@ -1034,7 +979,7 @@ export function App({
                         onClick={() => {
                           inspect(p.focus);
                           setRoute(
-                            p.routes.find((r) => r.target === p.focus)?.slot ??
+                            routes?.find((r) => r.target === p.focus)?.slot ??
                               null,
                           );
                         }}

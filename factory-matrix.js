@@ -9,7 +9,7 @@ const sources = [
   "Audio Out",
 ];
 
-const destinations = [
+export const destinations = [
   "No Destination", "Osc 1 Octave", "Osc 2 Octave", "Osc 1 Fine Freq",
   "Osc 2 Fine Freq", "Osc All Fine Freq", "Osc 1 Shape", "Osc 2 Shape",
   "Osc All Shape", "Osc 1 Level", "Osc 2 Level", "Osc FM Level", "Sub Level",
