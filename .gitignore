@@ -1,0 +1,9 @@
+node_modules/
+dist/
+public/local-factory/
+.DS_Store
+
+__pycache__/
+
+.factory-cache/
+generated/

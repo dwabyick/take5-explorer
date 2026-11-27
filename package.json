@@ -1,0 +1,25 @@
+{
+  "name": "take-five-explorer",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5175 --strictPort --open",
+    "build": "vite build --base=./ && node scripts/standalone.mjs",
+    "test": "node --test",
+    "factory": "node scripts/factory.mjs",
+    "predev": "node scripts/factory.mjs",
+    "prebuild": "node scripts/factory.mjs"
+  },
+  "dependencies": {
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  },
+  "devDependencies": {
+    "typescript": "5.7.2",
+    "vite": "5.4.11"
+  },
+  "engines": {
+    "node": ">=22.18"
+  }
+}

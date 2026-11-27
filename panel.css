@@ -1,0 +1,268 @@
+.take5-panel {
+  --panel-ink: #f5f0fa;
+  --panel-muted: #d0c4de;
+  --panel-line: #645679;
+  --panel-accent: #f9c987;
+  color: var(--panel-ink);
+  background: linear-gradient(155deg, #352b49, #1b1825 68%);
+  border: 1px solid #59496c;
+  border-radius: 14px;
+  overflow: hidden;
+  padding: clamp(.6rem, 2vw, 1.15rem);
+}
+
+.take5-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .15rem .9rem;
+  margin-bottom: .8rem;
+}
+
+.take5-heading > span {
+  font-size: 1.45rem;
+  font-weight: 750;
+  letter-spacing: .13em;
+}
+
+.take5-heading b {
+  color: var(--panel-accent);
+}
+
+.take5-heading small {
+  color: var(--panel-muted);
+  font-size: .8rem;
+}
+
+.take5-sections {
+  display: grid;
+  grid-template-columns: minmax(0, .8fr) minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: .65rem;
+}
+
+.take5-section {
+  background: #201b2b;
+  border: 1px solid var(--panel-line);
+  border-radius: 8px;
+  padding: .45rem;
+  min-width: 0;
+}
+
+.take5-section h3 {
+  color: var(--panel-ink);
+  margin: 0 0 .4rem;
+  padding: 0 .2rem .35rem;
+  border-bottom: 1px solid var(--panel-line);
+  font-size: .77rem;
+  font-weight: 750;
+  letter-spacing: .055em;
+  text-transform: uppercase;
+}
+
+.take5-section h3 small {
+  margin-left: .4rem;
+  font-size: .7rem;
+  font-weight: 500;
+  color: var(--panel-muted);
+}
+
+.take5-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .2rem;
+}
+
+.take5-envelope {
+  grid-column: 1 / -1;
+}
+
+.take5-envelope .take5-controls {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.take5-filter .take5-controls {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+}
+
+.take5-control[data-control="Cutoff"] {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  justify-content: center;
+  --dial-size: 4.3rem;
+}
+
+.take5-control {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .15rem;
+  min-width: 0;
+  min-height: 44px;
+  width: 100%;
+  padding: .28rem .12rem;
+  color: var(--panel-ink);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  font-size: .76rem;
+  text-align: center;
+  overflow-wrap: anywhere;
+  line-height: 1.22;
+}
+
+.take5-control:hover,
+.take5-control[aria-pressed="true"] {
+  background: #3b2e50;
+  border-color: #ab93cd;
+}
+
+.take5-control[data-routed] {
+  border-color: var(--panel-accent);
+}
+
+.take5-control:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 1px;
+  z-index: 2;
+}
+
+.take5-control small {
+  color: var(--panel-muted);
+  font-size: .7rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.take5-route-label {
+  font-size: .65rem;
+  color: var(--panel-accent);
+}
+
+.take5-control[data-control="Key track"] {
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .15rem .4rem;
+  margin-top: .25rem;
+}
+
+.take5-menu-label {
+  color: var(--panel-muted);
+  font-size: .64rem;
+  text-transform: uppercase;
+  letter-spacing: .045em;
+}
+
+.take5-dial {
+  position: relative;
+  width: min(100%, var(--dial-size, 3.15rem));
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, #a193b5 0deg 2deg, transparent 2deg 15deg);
+}
+
+.take5-dial::before {
+  content: "";
+  position: absolute;
+  inset: 50% 0 0;
+  background: conic-gradient(from 135deg at 50% 0, #201b2b 90deg, transparent 90deg);
+}
+
+.take5-control:hover .take5-dial::before,
+.take5-control[aria-pressed="true"] .take5-dial::before {
+  background: conic-gradient(from 135deg at 50% 0, #3b2e50 90deg, transparent 90deg);
+}
+
+.take5-dial-cap {
+  position: absolute;
+  inset: 13%;
+  border-radius: 50%;
+  border: 1px solid #847990;
+  background: linear-gradient(145deg, #585166, #26232e 56%, #17151f);
+  box-shadow: 0 2px 3px #120e19;
+}
+
+.take5-dial-indicator {
+  position: absolute;
+  inset: 0;
+  transform: rotate(var(--angle));
+}
+
+.take5-dial-indicator::before {
+  content: "";
+  position: absolute;
+  top: 19%;
+  left: calc(50% - 1px);
+  width: 2px;
+  height: 20%;
+  background: var(--panel-accent);
+  border-radius: 2px;
+}
+
+.take5-keybed {
+  display: flex;
+  height: clamp(3rem, 7vw, 5.5rem);
+  margin-top: .75rem;
+  gap: 1px;
+}
+
+.take5-wheels {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12%;
+  flex: 0 0 9%;
+  background: #17141e;
+  border-radius: 4px 0 0 4px;
+}
+
+.take5-wheels i {
+  width: 23%;
+  height: 55%;
+  border-radius: 3px;
+  background: repeating-linear-gradient(#51485d 0 1px, #262031 1px 4px);
+}
+
+.take5-key {
+  position: relative;
+  flex: 1;
+  background: linear-gradient(#c9c2cb, #f8f4ec 20%, #e3ddea);
+  border-radius: 0 0 2px 2px;
+}
+
+.take5-key[data-sharp]::after {
+  position: absolute;
+  content: "";
+  top: 0;
+  left: 69%;
+  width: 67%;
+  height: 64%;
+  z-index: 1;
+  border-radius: 0 0 2px 2px;
+  background: linear-gradient(90deg, #1a1723, #3a3345 72%, #1a1723);
+}
+
+@media (max-width: 720px) {
+  .take5-sections {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .take5-filter {
+    grid-column: 1 / -1;
+  }
+
+  .take5-lfo .take5-controls {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (forced-colors: active) {
+  .take5-control[aria-pressed="true"],
+  .take5-control[data-routed] {
+    border-color: Highlight;
+  }
+
+  .take5-dial-indicator::before {
+    background: ButtonText;
+  }
+}
