@@ -2,6 +2,8 @@
 
 Run **./open-explorer.command** or **npm run dev** to launch Vite and open http://127.0.0.1:5175 with live reload. Keep that terminal running. A production build also produces a self-contained dist/explorer.html. For USB MIDI and recording, run the development server on localhost in desktop Chrome, or serve dist over HTTPS.
 
+The [GitHub Pages edition](https://dwabyick.github.io/take-five/) includes the factory catalog. Use **Open factory ZIP** to load the program data from Sequential.
+
 ## Develop
 
 Node 22.18+ and npm are required. Run `npm ci`, `npm test`, then `npm run dev`. Use `npm run build` to create the static site and standalone preview. React renders the panel, a TypeScript decoder handles SysEx, and IndexedDB stores local imports, previously saved calibration and recorded audio. The static site requires no account. The app uses Barlow and Barlow Condensed from Google Fonts with system fallbacks. The optional SoundCloud player loads on request.
@@ -19,7 +21,7 @@ Node 22.18+ and npm are required. Run `npm ci`, `npm test`, then `npm run dev`. 
 
 The build has no physical-hardware verification yet. Check readback and restoration on one unsaved edit first, then test a slow tail, a stereo effect, and cancel/resume with a short bank. The current recording phrase uses a fixed release window. Extensive tails need manual review. Test input channel negotiation in the target browser. Stored browser data is local; export important patches and takes.
 
-The next decoder milestone is a shared, firmware-identified parameter and matrix map backed by real dump fixtures. Keep sample-based sound descriptions and predictions traceable to their evidence. Full factory analyses, a public release, and V2 accounts, private backups and community patch pages remain open.
+The next decoder milestone is a shared, firmware-identified parameter and matrix map backed by real dump fixtures. Keep sample-based sound descriptions and predictions traceable to their evidence. Full factory analyses and V2 accounts, private backups and community patch pages remain open.
 
 The neighboring [implementation plan](../patch-browser-preview/IMPLEMENTATION_PLAN.md) contains ticket dependencies, acceptance checks and the V2 design.
 
