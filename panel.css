@@ -8,7 +8,7 @@
   border: 1px solid #59496c;
   border-radius: 14px;
   overflow: hidden;
-  padding: clamp(.6rem, 2vw, 1.15rem);
+  padding: clamp(.5rem, 1.2vw, .8rem);
 }
 
 .take5-heading {
@@ -17,11 +17,11 @@
   align-items: baseline;
   justify-content: space-between;
   gap: .15rem .9rem;
-  margin-bottom: .8rem;
+  margin-bottom: .45rem;
 }
 
 .take5-heading > span {
-  font-size: 1.45rem;
+  font-size: 1.15rem;
   font-weight: 750;
   letter-spacing: .13em;
 }
@@ -37,8 +37,8 @@
 
 .take5-sections {
   display: grid;
-  grid-template-columns: minmax(0, .8fr) minmax(0, 1fr) minmax(0, 1.2fr);
-  gap: .65rem;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, .8fr) minmax(0, 1fr);
+  gap: .4rem;
 }
 
 .take5-section {
@@ -74,11 +74,11 @@
 }
 
 .take5-envelope {
-  grid-column: 1 / -1;
+  grid-column: auto;
 }
 
 .take5-envelope .take5-controls {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .take5-filter .take5-controls {
@@ -89,7 +89,7 @@
   grid-column: 2;
   grid-row: 1 / span 2;
   justify-content: center;
-  --dial-size: 4.3rem;
+  --dial-size: 2.8rem;
 }
 
 .take5-control {
@@ -155,7 +155,7 @@
 
 .take5-dial {
   position: relative;
-  width: min(100%, var(--dial-size, 3.15rem));
+  width: min(100%, var(--dial-size, 2rem));
   aspect-ratio: 1;
   border-radius: 50%;
   background: repeating-conic-gradient(from 0deg, #a193b5 0deg 2deg, transparent 2deg 15deg);
@@ -201,8 +201,8 @@
 
 .take5-keybed {
   display: flex;
-  height: clamp(3rem, 7vw, 5.5rem);
-  margin-top: .75rem;
+  height: clamp(1.9rem, 4vw, 3rem);
+  margin-top: .4rem;
   gap: 1px;
 }
 
@@ -272,3 +272,11 @@
 .take5-parameters dl div {border-bottom: 1px solid var(--panel-line); padding: .3rem;}
 .take5-parameters dt {font-size: .8rem; color: var(--panel-muted);}
 .take5-parameters dd {margin: .15rem 0 0; font-variant-numeric: tabular-nums;}
+
+.take5-oscillators .take5-controls, .take5-effects .take5-controls {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+@media (max-width: 440px) {
+  .take5-oscillators { grid-column: 1 / -1; }
+  .take5-effects .take5-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

@@ -782,7 +782,7 @@ export function App({
                   ))}
                 </p>
               )}
-              <div className="actions">
+              <div className="actions patch-actions">
                 {clipUrl || webClip ? (
                   <>
                     <audio controls src={clipUrl || webClip} />
@@ -805,7 +805,7 @@ export function App({
                     Render teaching preview
                   </button>
                 ) : (
-                  <span>Audio preview pending</span>
+                  null
                 )}
                 {review && (
                   <>
@@ -823,6 +823,15 @@ export function App({
                 {p.source === "Lessons" && (
                   <small>Browser-synthesized teaching example</small>
                 )}
+                {p.source === "Factory" && (
+                  <button
+                    onClick={() => showDemos(!demos)}
+                    aria-expanded={demos}
+                    aria-controls="patch-demo"
+                  >
+                    {demos ? "Close demo" : officialDemo ? "Open Sequential demo" : "Open factory demo playlist"}
+                  </button>
+                )}
                 {p.frame && (
                   <button
                     onClick={() =>
@@ -838,7 +847,7 @@ export function App({
                   </button>
                 )}
               </div>
-              {p.source === "Factory" && (
+              {p.source === "Factory" && !p.frame && (
                 <div>
                   {!p.frame && (
                     <>
@@ -865,20 +874,8 @@ export function App({
                       </label>{" "}
                     </>
                   )}
-                  <button onClick={() => showDemos(!demos)}>
-                    {demos ? "Close demo" : officialDemo ? "Play Sequential’s demo" : "Open factory demo playlist"}
-                  </button>
-                  {demos && (
-                    <iframe
-                      title="Sequential factory audio demos"
-                      height="190"
-                      src={"https://w.soundcloud.com/player/?url=" + encodeURIComponent(officialDemo?.url ?? "https://api.soundcloud.com/playlists/1304432476") + "&auto_play=false"}
-                    />
-                  )}
                   <p>
-                    {p.frame
-                      ? "Factory program loaded."
-                      : "Import Sequential’s official ZIP to browse the included program data."}{" "}
+                    Import Sequential’s official ZIP to browse the included program data.{" "}
                     <a href="https://sequential.com/support/download/take-5-sounds/">
                       Get Sequential’s banks ↗
                     </a>
@@ -887,6 +884,15 @@ export function App({
               )}
               <Panel p={p} values={values} controls={decoded?.controls} control={control}
                 selectedRoute={selectedRoute} onControl={(key) => { inspect(key); setRoute(null); }} />
+              <div id="patch-demo" className="patch-demo" hidden={!demos}>
+                  {demos && (
+                    <iframe
+                      title="Sequential factory audio demos"
+                      height="166"
+                      src={"https://w.soundcloud.com/player/?url=" + encodeURIComponent(officialDemo?.url ?? "https://api.soundcloud.com/playlists/1304432476") + "&auto_play=false"}
+                    />
+                  )}
+              </div>
               {control && (
                 <p className="detail">
                   {control} ·{" "}
