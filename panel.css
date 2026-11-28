@@ -1,11 +1,11 @@
 .take5-panel {
-  --panel-ink: #f5f0fa;
-  --panel-muted: #d0c4de;
-  --panel-line: #645679;
-  --panel-accent: #f9c987;
+  --panel-ink: #f2eee7;
+  --panel-muted: #c5beb4;
+  --panel-line: #635b53;
+  --panel-accent: #ffb56b;
   color: var(--panel-ink);
-  background: #24202f;
-  border: 1px solid #59496c;
+  background: #242221;
+  border: 1px solid #393431;
   border-radius: 14px;
   overflow: hidden;
   padding: clamp(.5rem, 1.2vw, .8rem);
@@ -45,11 +45,11 @@
 }
 .take5-row + .take5-row { border-top: 1px solid var(--panel-line); }
 .take5-row:empty, .take5-envelopes:empty { display: none; }
-.take5-envelopes { min-width: 0; background: #201b2b; }
+.take5-envelopes { min-width: 0; background: #2a2725; }
 .take5-env1 + .take5-envelope { border-top: 1px solid var(--panel-line); }
 
 .take5-section {
-  background: #201b2b;
+  background: #2a2725;
   padding: .4rem .45rem;
   min-width: 0;
 }
@@ -118,8 +118,8 @@
 
 .take5-control:hover,
 .take5-control[aria-pressed="true"] {
-  background: #3b2e50;
-  border-color: #ab93cd;
+  background: #44382e;
+  border-color: #e8ad75;
 }
 
 .take5-control[data-routed] {
@@ -163,28 +163,28 @@
   width: min(100%, var(--dial-size, 1.8rem));
   aspect-ratio: 1;
   border-radius: 50%;
-  background: repeating-conic-gradient(from 0deg, #a193b5 0deg 2deg, transparent 2deg 15deg);
+  background: repeating-conic-gradient(from 0deg, #a39a8e 0deg 2deg, transparent 2deg 15deg);
 }
 
 .take5-dial::before {
   content: "";
   position: absolute;
   inset: 50% 0 0;
-  background: conic-gradient(from 135deg at 50% 0, #201b2b 90deg, transparent 90deg);
+  background: conic-gradient(from 135deg at 50% 0, #2a2725 90deg, transparent 90deg);
 }
 
 .take5-control:hover .take5-dial::before,
 .take5-control[aria-pressed="true"] .take5-dial::before {
-  background: conic-gradient(from 135deg at 50% 0, #3b2e50 90deg, transparent 90deg);
+  background: conic-gradient(from 135deg at 50% 0, #44382e 90deg, transparent 90deg);
 }
 
 .take5-dial-cap {
   position: absolute;
   inset: 13%;
   border-radius: 50%;
-  border: 1px solid #847990;
-  background: linear-gradient(145deg, #585166, #26232e 56%, #17151f);
-  box-shadow: 0 2px 3px #120e19;
+  border: 1px solid #8b837a;
+  background: linear-gradient(145deg, #625950, #2f2c29 56%, #171615);
+  box-shadow: 0 2px 3px #13110f;
 }
 
 .take5-dial-indicator {
@@ -244,9 +244,10 @@
   color: var(--panel-muted);
 }
 
-@container (min-width: 52rem) {
+@container (min-width: 56rem) {
   .take5-sections[data-hardware="true"] .take5-upper {
-    grid-template-columns: .55fr .95fr .95fr 1.2fr 1.7fr 1.7fr;
+    grid-template-columns: minmax(4rem,.55fr) repeat(2,minmax(6.9rem,1fr)) minmax(4rem,.56fr) minmax(5rem,.8fr) minmax(6rem,.95fr) minmax(4rem,.6fr) minmax(16rem,2.65fr);
+    grid-template-areas: "overdrive lfo lfo2 mod clock arp sequencer effects";
   }
   .take5-sections[data-hardware="true"] .take5-lower {
     grid-template-columns: .85fr 1.5fr 1.05fr 1.15fr 2.7fr;
@@ -256,8 +257,8 @@
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
 }
-@container (max-width: 51.99rem) {
-  .take5-envelopes { grid-column: 1 / -1; }
+@container (max-width: 55.99rem) {
+  .take5-envelopes, .take5-effects-stack { grid-column: 1 / -1; }
   .take5-env1 .take5-controls,
   .take5-envelope .take5-controls {
     grid-template-columns: repeat(auto-fit, minmax(3rem, 1fr));
@@ -267,18 +268,18 @@
 .take5-control[data-discrete] {
   justify-content: center;
   min-height: 2rem;
-  border-color: #4d435c;
-  background: #292237;
+  border-color: #4e4740;
+  background: #312c28;
 }
 
 .take5-control[data-discrete]:hover,
 .take5-control[data-discrete][aria-pressed="true"] {
-  border-color: #ab93cd;
-  background: #3b2e50;
+  border-color: #e8ad75;
+  background: #44382e;
 }
 
 .take5-control[data-routed] { border-color: var(--panel-accent); }
-.take5-control[data-source] { border-color: #ab93cd; }
+.take5-control[data-source] { border-color: #e8ad75; }
 .take5-route-marker {
   position: absolute;
   top: .25rem;
@@ -288,14 +289,6 @@
   border-radius: 50%;
   background: var(--panel-accent);
 }
-.take5-sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
 .take5-control[data-control="Envelope routing"] {
   grid-column: 1 / -1;
   flex-direction: row;
@@ -304,4 +297,39 @@
 
 .take5-section[data-source] h3 {
   color: var(--panel-accent);
+}
+
+
+.take5-effects-stack:empty { display: none; }
+.take5-effects-stack > section + section { border-top: 1px solid var(--panel-line); }
+.take5-effects-stack .take5-controls { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.take5-mod a { display: inline-block; color: var(--panel-accent); font-size: .71rem; }
+.take5-control[data-switch] { background: transparent; border-color: transparent; }
+.take5-switch {
+  width: .75rem;
+  height: .62rem;
+  border: 1px solid #958778;
+  border-radius: 2px;
+  background: #322c27;
+}
+.take5-control[data-switch="on"] .take5-switch {
+  background: #ef524a;
+  border-color: #ff8d83;
+  box-shadow: 0 0 5px #f0464266;
+}
+.take5-control[data-control="Cutoff"] .take5-dial-cap {
+  border: 2px solid var(--panel-accent);
+}
+@container (min-width: 56rem) {
+  .take5-sections[data-hardware="true"] .take5-overdrive { grid-area: overdrive; }
+  .take5-sections[data-hardware="true"] .take5-lfo { grid-area: lfo; }
+  .take5-sections[data-hardware="true"] .take5-lfo2 { grid-area: lfo2; }
+  .take5-mod { grid-area: mod; }
+  .take5-clock { grid-area: clock; }
+  .take5-arp { grid-area: arp; }
+  .take5-sequencer { grid-area: sequencer; }
+  .take5-effects-stack { grid-area: effects; }
+}
+@container (max-width: 32rem) {
+  .take5-effects-stack .take5-controls { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }

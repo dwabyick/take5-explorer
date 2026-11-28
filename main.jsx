@@ -926,7 +926,7 @@ export function App({
               )}
               <div className="bottom">
                 <section>
-                  <h2>Modulation matrix</h2>
+                  <h2 id="modulation-matrix" tabIndex={-1}>Modulation matrix</h2>
                   {routes || directLfoRoutes.length ? (
                     <>
                       <table>
