@@ -4,7 +4,7 @@
   --panel-line: #645679;
   --panel-accent: #f9c987;
   color: var(--panel-ink);
-  background: linear-gradient(155deg, #352b49, #1b1825 68%);
+  background: #24202f;
   border: 1px solid #59496c;
   border-radius: 14px;
   overflow: hidden;
@@ -35,17 +35,22 @@
   font-size: .8rem;
 }
 
-.take5-sections {
+.take5-panel { container-type: inline-size; }
+.take5-sections { border: 1px solid var(--panel-line); }
+.take5-row {
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, .8fr) minmax(0, 1fr);
-  gap: .4rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr));
+  gap: 1px;
+  background: var(--panel-line);
 }
+.take5-row + .take5-row { border-top: 1px solid var(--panel-line); }
+.take5-row:empty, .take5-envelopes:empty { display: none; }
+.take5-envelopes { min-width: 0; background: #201b2b; }
+.take5-env1 + .take5-envelope { border-top: 1px solid var(--panel-line); }
 
 .take5-section {
   background: #201b2b;
-  border: 1px solid var(--panel-line);
-  border-radius: 8px;
-  padding: .45rem;
+  padding: .4rem .45rem;
   min-width: 0;
 }
 
@@ -53,7 +58,6 @@
   color: var(--panel-ink);
   margin: 0 0 .4rem;
   padding: 0 .2rem .35rem;
-  border-bottom: 1px solid var(--panel-line);
   font-size: .77rem;
   font-weight: 750;
   letter-spacing: .055em;
@@ -70,7 +74,7 @@
 .take5-controls {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: .2rem;
+  gap: .12rem;
 }
 
 .take5-envelope {
@@ -93,6 +97,7 @@
 }
 
 .take5-control {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -155,7 +160,7 @@
 
 .take5-dial {
   position: relative;
-  width: min(100%, var(--dial-size, 2rem));
+  width: min(100%, var(--dial-size, 1.8rem));
   aspect-ratio: 1;
   border-radius: 50%;
   background: repeating-conic-gradient(from 0deg, #a193b5 0deg 2deg, transparent 2deg 15deg);
@@ -199,63 +204,6 @@
   border-radius: 2px;
 }
 
-.take5-keybed {
-  display: flex;
-  height: clamp(1.9rem, 4vw, 3rem);
-  margin-top: .4rem;
-  gap: 1px;
-}
-
-.take5-wheels {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12%;
-  flex: 0 0 9%;
-  background: #17141e;
-  border-radius: 4px 0 0 4px;
-}
-
-.take5-wheels i {
-  width: 23%;
-  height: 55%;
-  border-radius: 3px;
-  background: repeating-linear-gradient(#51485d 0 1px, #262031 1px 4px);
-}
-
-.take5-key {
-  position: relative;
-  flex: 1;
-  background: linear-gradient(#c9c2cb, #f8f4ec 20%, #e3ddea);
-  border-radius: 0 0 2px 2px;
-}
-
-.take5-key[data-sharp]::after {
-  position: absolute;
-  content: "";
-  top: 0;
-  left: 69%;
-  width: 67%;
-  height: 64%;
-  z-index: 1;
-  border-radius: 0 0 2px 2px;
-  background: linear-gradient(90deg, #1a1723, #3a3345 72%, #1a1723);
-}
-
-@media (max-width: 720px) {
-  .take5-sections {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .take5-filter {
-    grid-column: 1 / -1;
-  }
-
-  .take5-lfo .take5-controls {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
 @media (forced-colors: active) {
   .take5-control[aria-pressed="true"],
   .take5-control[data-routed] {
@@ -267,10 +215,10 @@
   }
 }
 
-.take5-parameters {margin: .8rem 0; color: var(--panel-ink);}
+.take5-parameters {margin: .65rem 0; color: inherit;}
 .take5-parameters dl {display: grid; grid-template-columns: repeat(auto-fit,minmax(11rem,1fr)); gap: .6rem;}
-.take5-parameters dl div {border-bottom: 1px solid var(--panel-line); padding: .3rem;}
-.take5-parameters dt {font-size: .8rem; color: var(--panel-muted);}
+.take5-parameters dl div {border-bottom: 1px solid #cdd1c6; padding: .3rem;}
+.take5-parameters dt {font-size: .8rem; color: #526452;}
 .take5-parameters dd {margin: .15rem 0 0; font-variant-numeric: tabular-nums;}
 
 .take5-oscillators .take5-controls, .take5-effects .take5-controls {
@@ -296,38 +244,64 @@
   color: var(--panel-muted);
 }
 
-@media (min-width: 1050px) {
-  .take5-sections:has(.take5-overdrive) {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    grid-template-areas:
-      "output lfo lfo2 clock effects effects"
-      "performance osc mixer filter reverb reverb"
-      "performance osc mixer filter env1 env1"
-      "performance osc mixer filter env2 env2";
+@container (min-width: 52rem) {
+  .take5-sections[data-hardware="true"] .take5-upper {
+    grid-template-columns: .55fr .95fr .95fr 1.2fr 1.7fr 1.7fr;
   }
-  .take5-sections:has(.take5-overdrive) .take5-overdrive { grid-area: output; }
-  .take5-sections:has(.take5-overdrive) .take5-lfo { grid-area: lfo; }
-  .take5-sections:has(.take5-overdrive) .take5-lfo2 { grid-area: lfo2; }
-  .take5-sections:has(.take5-overdrive) .take5-clock { grid-area: clock; }
-  .take5-sections:has(.take5-overdrive) .take5-effects { grid-area: effects; }
-  .take5-sections:has(.take5-overdrive) .take5-reverb { grid-area: reverb; }
-  .take5-sections:has(.take5-overdrive) .take5-performance { grid-area: performance; }
-  .take5-sections:has(.take5-overdrive) .take5-oscillators { grid-area: osc; }
-  .take5-sections:has(.take5-overdrive) .take5-mixer { grid-area: mixer; }
-  .take5-sections:has(.take5-overdrive) .take5-filter { grid-area: filter; }
-  .take5-sections:has(.take5-overdrive) .take5-env1 { grid-area: env1; }
-  .take5-sections:has(.take5-overdrive) .take5-envelope { grid-area: env2; }
-}
-.take5-reverb .take5-controls,
-.take5-env1 .take5-controls,
-.take5-envelope .take5-controls {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-@media (min-width: 1050px) {
-  .take5-effects .take5-controls,
-  .take5-reverb .take5-controls,
+  .take5-sections[data-hardware="true"] .take5-lower {
+    grid-template-columns: .85fr 1.5fr 1.05fr 1.15fr 2.7fr;
+  }
   .take5-env1 .take5-controls,
   .take5-envelope .take5-controls {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
+}
+@container (max-width: 51.99rem) {
+  .take5-envelopes { grid-column: 1 / -1; }
+  .take5-env1 .take5-controls,
+  .take5-envelope .take5-controls {
+    grid-template-columns: repeat(auto-fit, minmax(3rem, 1fr));
+  }
+}
+
+.take5-control[data-discrete] {
+  justify-content: center;
+  min-height: 2rem;
+  border-color: #4d435c;
+  background: #292237;
+}
+
+.take5-control[data-discrete]:hover,
+.take5-control[data-discrete][aria-pressed="true"] {
+  border-color: #ab93cd;
+  background: #3b2e50;
+}
+
+.take5-control[data-routed] { border-color: var(--panel-accent); }
+.take5-control[data-source] { border-color: #ab93cd; }
+.take5-route-marker {
+  position: absolute;
+  top: .25rem;
+  right: .25rem;
+  width: .3rem;
+  height: .3rem;
+  border-radius: 50%;
+  background: var(--panel-accent);
+}
+.take5-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.take5-control[data-control="Envelope routing"] {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  gap: .45rem;
+}
+
+.take5-section[data-source] h3 {
+  color: var(--panel-accent);
 }

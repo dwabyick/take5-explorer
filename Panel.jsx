@@ -26,6 +26,7 @@ const labels = {
 function Control({ name, value, entry, active, routed, source, onControl }) {
   const known = Number.isFinite(value);
   const menu = name === "Key track";
+  const discrete = entry?.display != null || menu;
   const position = entry?.display ?? entry?.raw ?? (known ? Math.round(value) + "%" : "Unavailable");
 
   return (
@@ -33,6 +34,7 @@ function Control({ name, value, entry, active, routed, source, onControl }) {
       type="button"
       className="take5-control"
       data-control={name}
+      data-discrete={discrete || undefined}
       data-routed={routed || undefined}
       data-source={source || undefined}
       aria-pressed={active}
@@ -52,26 +54,10 @@ function Control({ name, value, entry, active, routed, source, onControl }) {
       )}
       <span>{labels[name] ?? name.replace(/^(?:Env [12]|LFO [12]|Reverb) /, "")}</span>
       <small>{position}</small>
-      {routed && <span className="take5-route-label">Route target</span>}
-      {source && <span className="take5-source-label">Route source</span>}
+      {(routed || source) && <span className="take5-route-marker">
+        <span className="take5-sr-only">{routed ? "Modulation target" : "Modulation source"}</span>
+      </span>}
     </button>
-  );
-}
-
-function Keybed({ source }) {
-  const wheel = source?.toLowerCase() === "mod wheel" ? "mod" : ["Pitch wheel", "Pitch Bend"].includes(source) ? "pitch" : undefined;
-  const keys = ["Pressure", "Velocity", "Note Number"].includes(source);
-  return (
-    <div className="take5-keybed" data-source={keys || undefined} aria-hidden="true">
-      <div className="take5-wheels" data-wheel={wheel}><i /><i /></div>
-      {Array.from({ length: 26 }, (_, index) => (
-        <i
-          key={index}
-          className="take5-key"
-          data-sharp={index < 25 && [0, 1, 2, 4, 5].includes(index % 7) || undefined}
-        />
-      ))}
-    </div>
   );
 }
 
@@ -92,7 +78,25 @@ export default function Panel({ p, values, controls, control, onControl, selecte
     />
   );
 
+  const isVisible = ({ keys }) => controls || keys.some(name => values[name] != null);
+  const renderSection = ({ id, title, subtitle, keys }) => (
+    <section className={`take5-section take5-${id}`} key={id} data-source={selectedRoute?.source === title || undefined}>
+      <h3>{title}{subtitle && <small>{subtitle}</small>}</h3>
+      <div className="take5-controls">
+        {keys.filter(name => controls || values[name] != null).map(renderControl)}
+      </div>
+      {lfoDestinations?.[title] && (
+        <p className="take5-lfo-destination">
+          <span>Destination</span>
+          <strong>{lfoDestinations[title]}</strong>
+        </p>
+      )}
+      {id === "filter" && renderControl("Key track")}
+    </section>
+  );
+
   return (
+    <>
     <section className="take5-panel" aria-label="Take 5 panel">
       <div className="take5-heading">
         <span>TAKE <b>5</b></span>
@@ -105,22 +109,14 @@ export default function Panel({ p, values, controls, control, onControl, selecte
               : "Patch settings unavailable"}
         </small>
       </div>
-      <div className="take5-sections">
-        {sections.filter(section => controls || section.keys.some(name => values[name] != null)).map(({ id, title, subtitle, keys }) => (
-          <section className={`take5-section take5-${id}`} key={id} data-source={selectedRoute?.source === title || undefined}>
-            <h3>{title}{subtitle && <small>{subtitle}</small>}{selectedRoute?.source === title && <small className="take5-source-label">Route source</small>}</h3>
-            <div className="take5-controls">{keys.filter(name => controls || values[name] != null).map(renderControl)}</div>
-            {lfoDestinations?.[title] && (
-              <p className="take5-lfo-destination">
-                <span>Destination</span>
-                <strong>{lfoDestinations[title]}</strong>
-
-              </p>
-            )}
-            {id === "filter" && renderControl("Key track")}
-          </section>
-        ))}
+      <div className="take5-sections" data-hardware={!!controls}>
+        <div className="take5-row take5-upper">{sections.slice(0, 6).filter(isVisible).map(renderSection)}</div>
+        <div className="take5-row take5-lower">
+          {sections.slice(6, 10).filter(isVisible).map(renderSection)}
+          <div className="take5-envelopes">{sections.slice(10).filter(isVisible).map(renderSection)}</div>
+        </div>
       </div>
+    </section>
       {controls && <details className="take5-parameters">
         <summary>Stored parameters</summary>
         {[...new Set(Object.values(controls).map(entry => entry.group))].map(group => (
@@ -131,7 +127,6 @@ export default function Panel({ p, values, controls, control, onControl, selecte
           </dl></section>
         ))}
       </details>}
-      <Keybed source={selectedRoute?.source} />
-    </section>
+    </>
   );
 }

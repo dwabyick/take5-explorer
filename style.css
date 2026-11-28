@@ -381,11 +381,6 @@ iframe {
 }
 .panel {background:linear-gradient(155deg,#29313a,#171b20 72%);border-inline:7px solid #514136}
 .panel .sections h3 {color:#f3cfa4;border-color:#966c49}
-.keybed {display:flex; height:clamp(54px,7vw,106px); margin:1rem -.55rem -.75rem; gap:1px;background:#171918;padding-top:.3rem}
-.keybed .white{position:relative;flex:1;background:linear-gradient(#b7b8b1,#f6f5ea 17%,#e6e4d9);border-radius:0 0 2px 2px}
-.keybed .sharp::after{content:"";position:absolute;left:69%;width:67%;height:62%;z-index:1;background:linear-gradient(90deg,#141516,#323538 72%,#19191a);border-bottom:3px solid #070807;border-radius:0 0 2px 2px}
-.wheels{display:flex;align-items:center;justify-content:space-evenly;gap:3px;width:8%;background:#22262a}
-.wheels i{height:54%;width:20%;border-radius:40%;background:repeating-linear-gradient(#191b1e 0 3px,#4c4f4f 4px 5px)}
 
 article .eyebrow { margin: 0 0 .25rem; }
 .patch-actions { margin: .55rem 0 .8rem; gap: .4rem; }
