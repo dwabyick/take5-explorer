@@ -391,3 +391,11 @@ article .eyebrow { margin: 0 0 .25rem; }
 .patch-actions { margin: .55rem 0 .8rem; gap: .4rem; }
 .patch-actions button { padding: .38rem .6rem; }
 .patch-demo:not([hidden]) { margin-top: .6rem; }
+
+.direct-lfo-routes td {
+  background: #efefe7;
+}
+.direct-lfo-routes td:first-child,
+.direct-lfo-routes small {
+  color: #526452;
+}

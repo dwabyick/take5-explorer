@@ -531,6 +531,11 @@ export function App({
       return [name, destination === "Osc All Fine Freq" ? "Both oscillators’ fine pitch" : destination];
     })
   );
+  const directLfoRoutes = Object.entries(lfoDestinations).flatMap(([source, destination]) => {
+    if (!destination || destination === "No Destination") return [];
+    const amount = decoded.controls[source === "LFO 1" ? "Amount" : "LFO 2 Amount"]?.raw;
+    return [{ source, destination, amount }];
+  });
   const routedLfo = selectedRoute?.path?.match(/^(LFO [12]) (?:Amount|Freq)$/)?.[1];
   const routedLfoDestination = lfoDestinations[routedLfo];
   function arrow(event) {
@@ -961,6 +966,18 @@ export function App({
                             </tr>
                           ))}
                         </tbody>
+                        {directLfoRoutes.length > 0 && (
+                          <tbody className="direct-lfo-routes">
+                            {directLfoRoutes.map(({ source, destination, amount }) => (
+                              <tr key={source}>
+                                <td>Direct</td>
+                                <td>{source}</td>
+                                <td>{amount ?? "—"} <small>base</small></td>
+                                <td>{destination}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        )}
                       </table>
                       {selectedRoute && (
                         <p className="detail" aria-live="polite">
