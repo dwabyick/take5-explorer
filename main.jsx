@@ -21,7 +21,7 @@ import { renderStudy } from "./teaching-audio";
 import "./style.css";
 
 const generatedBanks = import.meta.glob("./generated/factory.json", { eager: true, import: "default" });
-const bundled = import.meta.env.MODE === "pages" ? {} : Object.fromEntries((generatedBanks["./generated/factory.json"] || []).map(row => {
+const bundled = Object.fromEntries((generatedBanks["./generated/factory.json"] || []).map(row => {
   const frame = Uint8Array.from(atob(row.frame), char => char.charCodeAt(0));
   const [program] = decodeBank(frame);
   return [row.id, { frame, bytes: program.bytes, soundHash: row.soundHash, clipId: "factory-" + row.hash }];

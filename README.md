@@ -2,7 +2,7 @@
 
 Run **./open-explorer.command** or **npm run dev** to launch Vite and open http://127.0.0.1:5175 with live reload. Keep that terminal running. A production build also produces a self-contained dist/explorer.html. For USB MIDI and recording, run the development server on localhost in desktop Chrome, or serve dist over HTTPS.
 
-The [GitHub Pages edition](https://dwabyick.github.io/take-five/) includes the factory catalog. Use **Open factory ZIP** to load the program data from Sequential.
+The [GitHub Pages edition](https://dwabyick.github.io/take-five/) includes all 256 factory programs by default. Use **My patches** to import your own SysEx files or ZIP archives.
 
 ## Develop
 
@@ -11,7 +11,7 @@ Node 22.18+ and npm are required. Run `npm ci`, `npm test`, then `npm run dev`. 
 ## Explore and verify
 
 - **Lessons** has three original studies. Select a modulation destination to inspect the route. Select a dial to see incoming routes. Render the teaching preview to hear an illustrative browser synthesis. The values are normalized examples.
-- **Factory** opens with 256 factory programs. Both dev startup and production builds download Sequential’s two archives on first use and reuse project-local ZIPs thereafter. To seed the cache offline, run `npm run factory -- /path/to/Take5-Factory-Programs-Set1_v2.zip /path/to/Take5-Factory-Programs-Set2.zip`. Generated programs are bundled into the site and standalone HTML. Source ZIPs and generated data are git-ignored. Check distribution rights before public deployment.
+- **Factory** opens with 256 factory programs. Both dev startup and production builds download Sequential’s two archives on first use and reuse project-local ZIPs thereafter. To seed the cache offline, run `npm run factory -- /path/to/Take5-Factory-Programs-Set1_v2.zip /path/to/Take5-Factory-Programs-Set2.zip`. Generated programs are bundled into the site and standalone HTML. Source ZIPs and generated data are git-ignored. The Pages build bundles the program data fetched at build time and leaves the source ZIPs out of the published artifact.
 - **Overview** shows listening notes and the optional audio player. **Take 5 panel** shows the control surface and modulation matrix. The browser remembers the view and Library and SoundCloud visibility independently.
 - **My patches** imports saved programs or edit-buffer messages from .syx and .zip and retains the original messages. Factory browsing supports hardware banks and Explorer categories inferred primarily from patch names. Open **Uncategorized** for patches without a tag.
 - **Device & recording** requests MIDI and audio access independently. Choose the Take 5 input and output. Read the current edit buffer, request a bank, or audition an imported sound in the temporary edit buffer. Audition saves the previous working sound locally for restoration using the selected ports.
