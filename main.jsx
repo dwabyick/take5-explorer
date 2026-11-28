@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import factory from "./factory.json";
+import { categories, patchCategory } from "./catalog/categories";
 import officialDemos from "./catalog/official-demos.json";
 import publishedClips from "./catalog/previews.json";
 import { lessons } from "./lessons";
@@ -29,6 +30,22 @@ const libraries = ["Lessons", "Factory", "My patches"];
 const fmtSlot = (bank, slot) =>
   ((bank % 16) + 1).toString(36).toUpperCase() +
   String(slot + 1).padStart(2, "0");
+function usePreference(key, initial) {
+  const storageKey = "take-five:" + key;
+  const [value, setValue] = useState(() => {
+    try {
+      const saved = JSON.parse(globalThis.window?.localStorage.getItem(storageKey) ?? "null");
+      return typeof saved === typeof initial ? saved : initial;
+    } catch {
+      return initial;
+    }
+  });
+  useEffect(() => {
+    try { localStorage.setItem(storageKey, JSON.stringify(value)); } catch { /* storage unavailable */ }
+  }, [storageKey, value]);
+  return [value, setValue];
+}
+
 export function App({
   initialId = globalThis.location?.hash.slice(1) || "",
 } = {}) {
@@ -53,8 +70,7 @@ export function App({
     [busy, setBusy] = useState(false),
     [control, inspect] = useState(""),
     [route, setRoute] = useState(null);
-  const [pin, setPin] = useState(null),
-    [allSlots, showAll] = useState(false),
+  const [allSlots, showAll] = useState(false),
     [clip, setClip] = useState(null),
     [clipUrl, urlClip] = useState("");
   const [review, setReview] = useState(null);
@@ -68,11 +84,14 @@ export function App({
   const [audioDevices, setDevices] = useState([]),
     [audioId, setDevice] = useState(""),
     [ready, setReady] = useState(false);
-  const [mappings, mapControls] = useState({}),
-    [mapLabel, setMapLabel] = useState("Cutoff");
+  const [mappings, mapControls] = useState({});
   const [peaks, setPeaks] = useState([0, 0]);
-  const [queue, setQueue] = useState(false),
-    [demos, showDemos] = useState(false);
+  const [queue, setQueue] = useState(false);
+  const [demos, showDemos] = usePreference("demos", false);
+  const [libraryOpen, showLibrary] = usePreference("library-open", true);
+  const [view, setView] = usePreference("patch-view", "panel");
+  const [category, setCategory] = useState("");
+  const [factoryBank, setFactoryBank] = useState("");
   const local = useRef([]),
     abort = useRef(null),
     recovery = useRef(null);
@@ -81,11 +100,16 @@ export function App({
   );
   const library =
     source === "Lessons" ? lessons : source === "Factory" ? catalog : mine;
-  const visible = library.filter((p) =>
-    (p.id + " " + p.name).toLowerCase().includes(query.toLowerCase()),
+  const visible = library.filter(p =>
+    (!category || patchCategory(p) === category) &&
+    (!factoryBank || source !== "Factory" || p.id.slice(0, -2) === factoryBank) &&
+    (p.id + " " + p.name).toLowerCase().includes(query.toLowerCase())
   );
   const patch = library.find((p) => p.id === id);
   const p = patch || null;
+  const visibleIndex = visible.findIndex(item => item.id === id);
+  const previousPatch = visible[visibleIndex - 1];
+  const nextPatch = visible[visibleIndex + 1];
   const stockMatches =
     p?.source === "My patches" && p.soundHash
       ? catalog.filter((stock) => stock.soundHash === p.soundHash)
@@ -165,8 +189,11 @@ export function App({
       setClip(null);
       urlClip("");
     }
-    showDemos(false);
     setId(item.id);
+    if (item.source !== source) {
+      setCategory("");
+      setFactoryBank("");
+    }
     setSource(item.source);
     inspect("");
     setRoute(null);
@@ -174,6 +201,8 @@ export function App({
   }
   function switchLibrary(s) {
     search("");
+    setCategory("");
+    setFactoryBank("");
     const first = (
       s === "Lessons" ? lessons : s === "Factory" ? stocks : mine
     )[0];
@@ -448,10 +477,6 @@ export function App({
     setDevices(devices);
     setDevice(devices[0]?.deviceId || "");
   }
-  const changes =
-    pin?.bytes && p?.bytes && pin.bytes.length === p.bytes.length
-      ? byteChanges(pin.bytes, p.bytes)
-      : null;
   const decoded = p?.bytes ? decodeFactoryControls(p.bytes) : null;
   const values = {
     ...(decoded?.values || {}),
@@ -471,23 +496,6 @@ export function App({
         ]),
       ),
   };
-  async function calibrate() {
-    const [diff] = changes;
-    if (diff.offset >= 195 && diff.offset < 215)
-      throw new Error("The changed byte belongs to the patch name.");
-    const next = {
-      ...mappings,
-      [mapLabel]: {
-        offset: diff.offset,
-        low: diff.before,
-        high: diff.after,
-        length: p.bytes.length,
-      },
-    };
-    await storage("put", "maps", next);
-    mapControls(next);
-    say("Saved local endpoint mapping for " + mapLabel);
-  }
   async function acceptTake() {
     const current = await storage("get", "clip:" + clipKey);
     if (!current?.meta) throw new Error("No recorded take selected.");
@@ -572,6 +580,11 @@ export function App({
         <div className="brand">
           Take Five <i>/</i> <span>Patch explorer</span>
         </div>
+        <div className="header-actions">
+          <button aria-controls="patch-library" aria-expanded={libraryOpen}
+            onClick={() => showLibrary(!libraryOpen)}>
+            {libraryOpen ? "Hide library" : "Show library"}
+          </button>
         <button
           disabled={busy}
           onClick={() => openStudio(!studio)}
@@ -579,6 +592,7 @@ export function App({
         >
           Device & recording
         </button>
+        </div>
       </header>
       {studio && (
         <section className="studio">
@@ -719,9 +733,8 @@ export function App({
         </section>
       )}
       {notice && <aside role="status">{notice}</aside>}
-      <div className="layout">
-        <nav aria-label="Patch library">
-          <h2>Library</h2>
+      <div className="layout" data-library-open={libraryOpen}>
+        <nav id="patch-library" aria-label="Patch library" hidden={!libraryOpen}>
           <select
             aria-label="Library"
             disabled={busy}
@@ -739,6 +752,24 @@ export function App({
             value={query}
             onChange={(e) => search(e.target.value)}
           />
+          {source !== "Lessons" && (
+            <div className="library-filters">
+              <select aria-label="Explorer category" title="Browsing categories inferred from patch names, with a few manual labels"
+                value={category} onChange={event => setCategory(event.target.value)}>
+                <option value="">All categories</option>
+                {categories.filter(label => library.some(item => patchCategory(item) === label))
+                  .map(label => <option key={label}>{label}</option>)}
+              </select>
+              {source === "Factory" && (
+                <select aria-label="Factory bank" value={factoryBank} onChange={event => setFactoryBank(event.target.value)}>
+                  <option value="">All banks</option>
+                  {[...new Set(stocks.map(item => item.id.slice(0, -2)))].map(code =>
+                    <option key={code} value={code}>Bank {code}</option>
+                  )}
+                </select>
+              )}
+            </div>
+          )}
           <div className="list" onKeyDown={arrow}>
             {visible.map((item) => (
               <button
@@ -786,7 +817,21 @@ export function App({
                     ? "Factory · " + p.id
                     : p.origin + " · Local library"}
               </p>
-              <h1>{p.name}</h1>
+              {!libraryOpen && (
+                <div className="patch-stepper" aria-label="Browse patches">
+                  <button disabled={busy || !previousPatch} onClick={() => select(previousPatch)}>← Previous</button>
+                  <button disabled={busy || !nextPatch} onClick={() => select(nextPatch)}>Next →</button>
+                </div>
+              )}
+              <div className="patch-heading">
+                <h1>{p.name}</h1>
+                <div className="view-switch" role="group" aria-label="Patch view">
+                  <button aria-pressed={view === "overview"} onClick={() => setView("overview")}>Overview</button>
+                  <button aria-pressed={view !== "overview"} onClick={() => setView("panel")}>Take 5 panel</button>
+                </div>
+              </div>
+              {view === "overview" && p.source !== "Lessons" && patchCategory(p) !== "Uncategorized" &&
+                <p className="patch-category" title="Explorer category">{patchCategory(p)}</p>}
               {stockMatches.length > 0 && (
                 <p>
                   Sound settings match{" "}
@@ -842,13 +887,13 @@ export function App({
                 {p.source === "Lessons" && (
                   <small>Browser-synthesized teaching example</small>
                 )}
-                {p.source === "Factory" && (
+                {(officialDemo || p.source === "Factory") && (
                   <button
                     onClick={() => showDemos(!demos)}
                     aria-expanded={demos}
                     aria-controls="patch-demo"
                   >
-                    {demos ? "Close demo" : officialDemo ? "Open Sequential demo" : "Open factory demo playlist"}
+                    {demos ? "Hide SoundCloud" : officialDemo ? "Show SoundCloud" : "Show SoundCloud playlist"}
                   </button>
                 )}
                 {p.frame && (
@@ -858,11 +903,6 @@ export function App({
                     }
                   >
                     Export patch
-                  </button>
-                )}
-                {p.bytes && (
-                  <button onClick={() => setPin(pin?.id === p.id ? null : p)}>
-                    {pin?.id === p.id ? "Unpin" : "Pin for comparison"}
                   </button>
                 )}
               </div>
@@ -901,18 +941,22 @@ export function App({
                   </p>
                 </div>
               )}
-              <Panel p={p} values={values} controls={decoded?.controls} control={control}
-                selectedRoute={selectedRoute} lfoDestinations={lfoDestinations} onControl={(key) => { inspect(key); setRoute(null); }} />
-              <div id="patch-demo" className="patch-demo" hidden={!demos}>
-                  {demos && (
+              <div id="patch-demo" className="patch-demo" hidden={!demos || !(officialDemo || p.source === "Factory")}>
+                  {demos && p.source === "Factory" && !officialDemo && (
+                    <p className="demo-caption">Sequential’s factory playlist · No demo matched to this patch</p>
+                  )}
+                  {demos && (officialDemo || p.source === "Factory") && (
                     <iframe
                       title="Sequential factory audio demos"
-                      height="166"
-                      src={"https://w.soundcloud.com/player/?url=" + encodeURIComponent(officialDemo?.url ?? "https://api.soundcloud.com/playlists/1304432476") + "&auto_play=false"}
+                      height="122"
+                      key={officialDemo?.url ?? "playlist"}
+                      src={"https://w.soundcloud.com/player/?url=" + encodeURIComponent(officialDemo?.url ?? "https://api.soundcloud.com/playlists/1304432476") + "&auto_play=false&show_artwork=false&show_reposts=false"}
                     />
                   )}
               </div>
-              {control && (
+              {view !== "overview" && (<Panel p={p} values={values} controls={decoded?.controls} control={control}
+                selectedRoute={selectedRoute} lfoDestinations={lfoDestinations} onControl={(key) => { inspect(key); setRoute(null); }} />)}
+              {view !== "overview" && control && (
                 <p className="detail">
                   {control} ·{" "}
                   {decoded?.controls[control]?.display ?? decoded?.controls[control]?.raw ?? (values[control] == null
@@ -924,8 +968,8 @@ export function App({
                     .join("")}
                 </p>
               )}
-              <div className="bottom">
-                <section>
+              <div className="bottom" data-view={view}>
+                <section hidden={view === "overview"}>
                   <h2 id="modulation-matrix" tabIndex={-1}>Modulation matrix</h2>
                   {routes || directLfoRoutes.length ? (
                     <>
@@ -999,13 +1043,14 @@ export function App({
                     <p>Routing data awaits a verified parameter map.</p>
                   )}
                 </section>
-                <section>
+                <section className="listening-notes" hidden={view !== "overview"}>
                   <h2>Listening notes</h2>
                   {p.character ? (
                     <>
                       <p>{p.character}</p>
                       <button
                         onClick={() => {
+                          setView("panel");
                           inspect(p.focus);
                           setRoute(
                             routes?.find((r) => r.target === p.focus)?.slot ??
@@ -1024,7 +1069,7 @@ export function App({
                       {insights.map((note) => (
                         <section key={note.key}>
                           <p>{note.text}</p>
-                          <button onClick={() => inspect(note.key)}>
+                          <button onClick={() => { setView("panel"); inspect(note.key); }}>
                             Find {note.key} ↗
                           </button>
                           <p>{note.try}</p>
@@ -1039,54 +1084,7 @@ export function App({
                   )}
                 </section>
               </div>
-              {pin && changes && pin.id !== p.id && (
-                <section>
-                  <h2>Compared with {pin.name}</h2>
-                  <p>{changes.length} changed bytes</p>
-                  {Object.entries(mappings)
-                    .filter(
-                      ([key, m]) =>
-                        m.length === p.bytes.length &&
-                        pin.bytes[m.offset] !== p.bytes[m.offset],
-                    )
-                    .map(([key, m]) => (
-                      <p key={key}>
-                        {key} · raw value {pin.bytes[m.offset]} →{" "}
-                        {p.bytes[m.offset]}
-                      </p>
-                    ))}
-                  <details>
-                    <summary>Inspect differences</summary>
-                    <pre>
-                      {changes
-                        .map(
-                          (c) => c.offset + "   " + c.before + " → " + c.after,
-                        )
-                        .join("\n")}
-                    </pre>
-                  </details>
-                  {changes.length === 1 && (
-                    <details>
-                      <summary>Calibrate a control</summary>
-                      <p>
-                        Use a pair captured at the minimum and maximum of one
-                        linear, single-byte knob. Pin the minimum first.
-                      </p>
-                      <select
-                        value={mapLabel}
-                        onChange={(e) => setMapLabel(e.target.value)}
-                      >
-                        {Object.keys(lessons[0].values).map((k) => (
-                          <option key={k}>{k}</option>
-                        ))}
-                      </select>
-                      <button onClick={() => run(calibrate)}>
-                        Save local mapping
-                      </button>
-                    </details>
-                  )}
-                </section>
-              )}
+
             </>
           ) : (
             <h1>Select or import a patch</h1>
