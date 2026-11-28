@@ -5,6 +5,7 @@ import { categories, patchCategory } from "./catalog/categories";
 import officialDemos from "./catalog/official-demos.json";
 import publishedClips from "./catalog/previews.json";
 import { lessons } from "./lessons";
+import Icon from "./Icon";
 import Panel from "./Panel";
 import { decodeFactoryControls } from "./factory-controls";
 import { decodeFactoryMatrix } from "./factory-matrix";
@@ -577,22 +578,17 @@ export function App({
   return (
     <>
       <header>
-        <div className="brand">
-          Take Five <i>/</i> <span>Patch explorer</span>
-        </div>
-        <div className="header-actions">
-          <button aria-controls="patch-library" aria-expanded={libraryOpen}
-            onClick={() => showLibrary(!libraryOpen)}>
-            {libraryOpen ? "Hide library" : "Show library"}
+        <div className="app-identity">
+          <button className="icon-button" aria-label={libraryOpen ? "Hide library" : "Show library"}
+            title={libraryOpen ? "Hide library" : "Show library"} aria-controls="patch-library"
+            aria-expanded={libraryOpen} onClick={() => showLibrary(!libraryOpen)}>
+            <Icon name="library" />
           </button>
-        <button
-          disabled={busy}
-          onClick={() => openStudio(!studio)}
-          aria-expanded={studio}
-        >
-          Device & recording
-        </button>
+          <div className="brand">Take Five <i>/</i> <span>Patch explorer</span></div>
         </div>
+        <button className="device-toggle" disabled={busy} onClick={() => openStudio(!studio)} aria-expanded={studio}>
+          <Icon name="device" /> Device &amp; recording
+        </button>
       </header>
       {studio && (
         <section className="studio">
@@ -816,6 +812,7 @@ export function App({
                   : p.source === "Factory"
                     ? "Factory · " + p.id
                     : p.origin + " · Local library"}
+                {p.source !== "Lessons" && patchCategory(p) !== "Uncategorized" && " · " + patchCategory(p)}
               </p>
               {!libraryOpen && (
                 <div className="patch-stepper" aria-label="Browse patches">
@@ -825,13 +822,18 @@ export function App({
               )}
               <div className="patch-heading">
                 <h1>{p.name}</h1>
-                <div className="view-switch" role="group" aria-label="Patch view">
-                  <button aria-pressed={view === "overview"} onClick={() => setView("overview")}>Overview</button>
-                  <button aria-pressed={view !== "overview"} onClick={() => setView("panel")}>Take 5 panel</button>
-                </div>
+                {p.frame && <button className="icon-button export" aria-label="Export patch" title="Export patch (.syx)"
+                  onClick={() => download(new Blob([p.frame]), p.name + ".syx")}><Icon name="download" /></button>}
               </div>
-              {view === "overview" && p.source !== "Lessons" && patchCategory(p) !== "Uncategorized" &&
-                <p className="patch-category" title="Explorer category">{patchCategory(p)}</p>}
+              <div className="patch-navigation">
+                <div className="view-switch" role="group" aria-label="Patch view">
+                  <button aria-pressed={view === "overview"} onClick={() => setView("overview")}><Icon name="overview" />Overview</button>
+                  <button aria-pressed={view === "panel"} onClick={() => setView("panel")}><Icon name="panel" />Take 5 panel</button>
+                </div>
+                {view === "overview" && (officialDemo || p.source === "Factory") &&
+                  <button className="audio-toggle" onClick={() => showDemos(!demos)} aria-expanded={demos}
+                    aria-controls="patch-demo"><Icon name="audio" />SoundCloud</button>}
+              </div>
               {stockMatches.length > 0 && (
                 <p>
                   Sound settings match{" "}
@@ -887,24 +889,6 @@ export function App({
                 {p.source === "Lessons" && (
                   <small>Browser-synthesized teaching example</small>
                 )}
-                {(officialDemo || p.source === "Factory") && (
-                  <button
-                    onClick={() => showDemos(!demos)}
-                    aria-expanded={demos}
-                    aria-controls="patch-demo"
-                  >
-                    {demos ? "Hide SoundCloud" : officialDemo ? "Show SoundCloud" : "Show SoundCloud playlist"}
-                  </button>
-                )}
-                {p.frame && (
-                  <button
-                    onClick={() =>
-                      download(new Blob([p.frame]), p.name + ".syx")
-                    }
-                  >
-                    Export patch
-                  </button>
-                )}
               </div>
               {p.source === "Factory" && !p.frame && (
                 <div>
@@ -941,7 +925,7 @@ export function App({
                   </p>
                 </div>
               )}
-              <div id="patch-demo" className="patch-demo" hidden={!demos || !(officialDemo || p.source === "Factory")}>
+              {view === "overview" && <div id="patch-demo" className="patch-demo" hidden={!demos || !(officialDemo || p.source === "Factory")}>
                   {demos && p.source === "Factory" && !officialDemo && (
                     <p className="demo-caption">Sequential’s factory playlist · No demo matched to this patch</p>
                   )}
@@ -953,7 +937,7 @@ export function App({
                       src={"https://w.soundcloud.com/player/?url=" + encodeURIComponent(officialDemo?.url ?? "https://api.soundcloud.com/playlists/1304432476") + "&auto_play=false&show_artwork=false&show_reposts=false"}
                     />
                   )}
-              </div>
+              </div>}
               {view !== "overview" && (<Panel p={p} values={values} controls={decoded?.controls} control={control}
                 selectedRoute={selectedRoute} lfoDestinations={lfoDestinations} onControl={(key) => { inspect(key); setRoute(null); }} />)}
               {view !== "overview" && control && (
@@ -969,8 +953,8 @@ export function App({
                 </p>
               )}
               <div className="bottom" data-view={view}>
-                <section hidden={view === "overview"}>
-                  <h2 id="modulation-matrix" tabIndex={-1}>Modulation matrix</h2>
+                <section className="matrix-screen" hidden={view === "overview"}>
+                  <div className="matrix-title"><h2 id="modulation-matrix" tabIndex={-1}>Modulation matrix</h2>{routes && <small>{modulationRows.length} {modulationRows.length === 1 ? "route" : "routes"}</small>}</div>
                   {routes || directLfoRoutes.length ? (
                     <>
                       <table>
@@ -985,8 +969,8 @@ export function App({
                         </thead>
                         <tbody>
                           {modulationRows.map((r) => (
-                            <tr key={r.id ?? r.slot}>
-                              <td>{r.direct ? <span title="Set by the LFO’s Dest control">—</span> : r.slot}</td>
+                            <tr key={r.id ?? r.slot} data-selected={selectedRoute === r}>
+                              <td>{r.direct ? <span title="Set by the LFO’s Dest control">Direct</span> : String(r.slot).padStart(2, "0")}</td>
                               <td>{r.source}</td>
                               <td>
                                 <i
@@ -1003,14 +987,14 @@ export function App({
                                 {r.depth ?? "—"}
                               </td>
                               <td>
-                                <button
+                                <button aria-pressed={selectedRoute === r}
                                   onClick={() => {
                                     setRoute(r.id ?? r.slot);
                                     inspect("");
                                   }}
                                 >
                                   {r.target === "Amount" ? "LFO 1 amount" : r.path ?? r.target}{" "}
-                                  ↗
+
                                 </button>
                               </td>
                             </tr>
@@ -1027,13 +1011,14 @@ export function App({
                           )}
                         </p>
                       )}
-                      <label>
+                      {!modulationRows.length && <p>No active routes</p>}
+                      <label className="unused-slots">
                         <input
                           type="checkbox"
                           checked={allSlots}
                           onChange={(e) => showAll(e.target.checked)}
                         />{" "}
-                        Show slots without an active route
+                        Show unused slots
                       </label>
                       {allSlots && (
                         <p>Slots {Array.from({ length: 16 }, (_, i) => i + 1).filter(slot => !routes?.some(r => r.slot === slot)).join(", ") || "none"} · No active route</p>

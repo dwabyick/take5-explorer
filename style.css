@@ -420,3 +420,62 @@ article .eyebrow { margin: 0 0 .25rem; }
   .library-filters { grid-column: 1 / -1; }
   .patch-stepper { float: none; margin-bottom: .35rem; }
 }
+
+.app-identity, .device-toggle, .patch-navigation, .view-switch button, .audio-toggle, .icon-button {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+}
+.app-identity { gap: .85rem; }
+.icon-button { justify-content: center; width: 2.25rem; height: 2.25rem; padding: 0; }
+.device-toggle { background: transparent; padding: .4rem .65rem; }
+.patch-heading { justify-content: flex-start; gap: .8rem; }
+.patch-heading h1 { margin: 0; }
+.icon-button.export { background: transparent; color: #526352; border-color: transparent; }
+.icon-button.export:hover { background: #e4e7dc; }
+.patch-navigation { justify-content: space-between; margin: .55rem 0 .8rem; border-bottom: 1px solid #c4cdc2; }
+.view-switch { background: transparent; border-radius: 0; padding: 0; gap: .85rem; }
+.view-switch button, .view-switch button[aria-pressed="true"] {
+  background: transparent; border: 0; border-bottom: 3px solid transparent;
+  border-radius: 0; padding: .55rem .1rem; font-weight: 600;
+}
+.view-switch button[aria-pressed="true"] { border-bottom-color: #34664d; }
+.view-switch button:hover, .audio-toggle:hover { color: #246740; }
+.audio-toggle { font-size: .87rem; padding: .3rem .45rem; background: transparent; border-color: transparent; }
+.audio-toggle[aria-expanded="true"] { background: #e1e8dc; }
+.patch-actions:empty { display: none; }
+.matrix-screen {
+  max-width: 48rem; padding: .6rem .85rem;
+  color: #d8f3f7; background: #14262d;
+  border: 4px solid #30373a; border-radius: 7px;
+  box-shadow: inset 0 1px 4px #071015;
+  font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+.matrix-title { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; border-bottom: 1px solid #77939d; padding-bottom: .35rem; }
+.matrix-title h2 { margin: 0; font: 600 1.15rem "Barlow Condensed", sans-serif; letter-spacing: .06em; text-transform: uppercase; }
+.matrix-title small, .matrix-screen th, .unused-slots { color: #a5c1c9; }
+.matrix-screen table { font-size: .875rem; line-height: 1.25; }
+.matrix-screen td, .matrix-screen th { padding: .25rem .4rem; border-color: #354b55; }
+.matrix-screen th { font-size: .75rem; font-weight: 500; }
+.matrix-screen td:first-child, .matrix-screen th:first-child { padding-left: 0; width: 4rem; }
+.matrix-screen td:nth-child(3) { white-space: nowrap; }
+.matrix-screen td button { font: inherit; text-align: left; border: 0; padding: .15rem .25rem; color: inherit; background: transparent; }
+.matrix-screen td button:hover { text-decoration: underline; }
+.matrix-screen tr[data-selected="true"] { color: #101d23; background: #bcdde5; }
+.matrix-screen .depth { width: 2rem; height: .4rem; background: linear-gradient(to right, #405760 49%, #c1dce2 49% 51%, #405760 51%); }
+.matrix-screen .depth:after { background: #b3dfe7; }
+.matrix-screen .depth.negative:after { background: #efbb88; }
+.matrix-screen .detail { background: #233d49; }
+.matrix-screen p { font-size: .85rem; padding: .4rem; margin: .3rem 0; }
+.unused-slots { display: inline-flex; gap: .35rem; align-items: center; font-size: .75rem; padding-top: .5rem; cursor: pointer; }
+.unused-slots input { margin: 0; }
+@media (max-width: 620px) {
+  header { padding: .45rem .75rem; }
+  .brand i { display: none; }
+  .matrix-screen { padding: .5rem; }
+  .matrix-screen td, .matrix-screen th { padding-inline: .2rem; }
+  .matrix-screen .depth { display: none; }
+  .patch-navigation { flex-wrap: wrap; gap: .25rem; }
+  .view-switch { gap: .45rem; }
+}
