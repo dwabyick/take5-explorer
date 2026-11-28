@@ -3,15 +3,25 @@ import { groups } from "./lessons";
 import "./panel.css";
 
 const sections = [
-  {id:"oscillators", title:"Oscillators", keys:["Osc 1 octave","Osc 1 fine","Osc 1 shape","Osc 2 octave","Osc 2 fine","Osc 2 shape"]},
-  { id: "lfo", title: "LFO 1", subtitle: "Global", keys: groups["LFO 1"] },
-  { id: "mixer", title: "Mixer", keys: ["Osc 1", "Sub", "Osc 2", "Noise"] },
+  { id: "overdrive", title: "Output", keys: ["Overdrive"] },
+  { id: "lfo", title: "LFO 1", subtitle: "Global", keys: ["Rate", "Amount", "LFO 1 shape", "LFO 1 sync"] },
+  { id: "lfo2", title: "LFO 2", subtitle: "Per voice", keys: ["LFO 2 Freq", "LFO 2 Amount", "LFO 2 shape", "LFO 2 sync"] },
+  { id: "clock", title: "Clock & arpeggiator", keys: ["Tempo", "Clock division", "Arpeggiator", "Arp range", "Arp mode", "Arp repeats"] },
+  { id: "effects", title: "Effect", keys: ["FX enabled", "FX type", "FX Time", "FX Mix", "FX Misc", "FX clock sync"] },
+  { id: "reverb", title: "Reverb", keys: ["Reverb enabled", "Reverb Mix", "Reverb Size", "Reverb PreDelay", "Reverb Decay", "Reverb Tone"] },
+  { id: "performance", title: "Performance", keys: ["Osc 1 glide", "Vintage", "Glide", "Unison"] },
+  { id: "oscillators", title: "Oscillators", keys: ["Osc 1 octave", "Osc 1 fine", "Osc 1 shape", "Osc 2 octave", "Osc 2 fine", "Osc 2 shape", "Osc sync"] },
+  { id: "mixer", title: "Mixer", keys: ["Osc 1", "Sub", "Osc 2", "Noise", "Osc FM"] },
   { id: "filter", title: "Filter", keys: ["Resonance", "Cutoff", "Drive"] },
-  {id:"effects",title:"Effects",keys:["FX enabled","FX type","FX Mix","Reverb enabled","Reverb Mix"]},
-  { id: "envelope", title: "Envelope 2", subtitle: "Envelope 2", keys: groups["Amp envelope"] },
+  { id: "env1", title: "Envelope 1", keys: ["Env 1 Attack", "Env 1 Decay", "Env 1 sustain", "Env 1 Release", "Env 1 Amount", "Env 1 velocity"] },
+  { id: "envelope", title: "Envelope 2", keys: [...groups["Amp envelope"], "Env 2 Amount", "Env 2 velocity", "Envelope routing"] },
 ];
 
-const labels = { Rate: "Frequency", Sub: "Osc 1 Sub" };
+const labels = {
+  Rate: "Frequency", "LFO 2 Freq": "Frequency", Sub: "Osc 1 Sub",
+  "FX enabled": "On", "FX type": "Type", "FX Time": "Time", "FX Mix": "Depth / Mix",
+  "FX Misc": "Feedback / Misc", "FX clock sync": "Clock sync", "Reverb enabled": "On",
+};
 
 function Control({ name, value, entry, active, routed, source, onControl }) {
   const known = Number.isFinite(value);
@@ -40,7 +50,7 @@ function Control({ name, value, entry, active, routed, source, onControl }) {
           {known && <span className="take5-dial-indicator" />}
         </span>
       )}
-      <span>{labels[name] || name}</span>
+      <span>{labels[name] ?? name.replace(/^(?:Env [12]|LFO [12]|Reverb) /, "")}</span>
       <small>{position}</small>
       {routed && <span className="take5-route-label">Route target</span>}
       {source && <span className="take5-source-label">Route source</span>}
@@ -73,7 +83,10 @@ export default function Panel({ p, values, controls, control, onControl, selecte
       value={values[name]}
       entry={controls?.[name]}
       active={control === name}
-      routed={selectedRoute?.target === name}
+      routed={selectedRoute?.target === name || (
+        selectedRoute?.target === "Osc All Fine Freq" &&
+        ["Osc 1 fine", "Osc 2 fine"].includes(name)
+      )}
       source={selectedRoute?.source === name}
       onControl={onControl}
     />
@@ -86,10 +99,10 @@ export default function Panel({ p, values, controls, control, onControl, selecte
         <small>
           {p.source === "Lessons"
             ? "Teaching example · knob positions"
-            : controls ? "Factory parameters mapped"
+            : controls ? "Saved patch settings"
             : Object.values(values).some(Number.isFinite)
-              ? "Factory parameters mapped"
-              : "Control positions awaiting verified data"}
+              ? "Saved patch settings"
+              : "Patch settings unavailable"}
         </small>
       </div>
       <div className="take5-sections">
@@ -97,11 +110,11 @@ export default function Panel({ p, values, controls, control, onControl, selecte
           <section className={`take5-section take5-${id}`} key={id} data-source={selectedRoute?.source === title || undefined}>
             <h3>{title}{subtitle && <small>{subtitle}</small>}{selectedRoute?.source === title && <small className="take5-source-label">Route source</small>}</h3>
             <div className="take5-controls">{keys.filter(name => controls || values[name] != null).map(renderControl)}</div>
-            {id === "lfo" && lfoDestinations?.[title] && (
+            {lfoDestinations?.[title] && (
               <p className="take5-lfo-destination">
                 <span>Destination</span>
                 <strong>{lfoDestinations[title]}</strong>
-                {controls.Amount?.raw === 0 && <small>Base amount 0</small>}
+
               </p>
             )}
             {id === "filter" && renderControl("Key track")}

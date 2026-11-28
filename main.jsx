@@ -517,6 +517,7 @@ export function App({
   const matrix = p?.bytes ? decodeFactoryMatrix(p.bytes) : null;
   const targetKeys = {
     "LFO 1 Amount": "Amount", "LFO 1 Freq": "Rate",
+    "Osc 1 Fine Freq": "Osc 1 fine", "Osc 2 Fine Freq": "Osc 2 fine",
     "Osc 1 Level": "Osc 1", "Osc 2 Level": "Osc 2", "Sub Level": "Sub",
     "Env 2 Attack": "Attack", "Env 2 Decay": "Decay", "Env 2 Release": "Release",
   };
@@ -524,7 +525,6 @@ export function App({
     slot, source, depth: amount, target: targetKeys[destination] ?? destination,
     path: destination,
   }));
-  const selectedRoute = routes?.find((r) => r.slot === route);
   const lfoDestinations = Object.fromEntries(
     ["LFO 1", "LFO 2"].map(name => {
       const destination = decoded?.controls[name + " destination"]?.display;
@@ -534,8 +534,14 @@ export function App({
   const directLfoRoutes = Object.entries(lfoDestinations).flatMap(([source, destination]) => {
     if (!destination || destination === "No Destination") return [];
     const amount = decoded.controls[source === "LFO 1" ? "Amount" : "LFO 2 Amount"]?.raw;
-    return [{ source, destination, amount }];
+    const storedDestination = decoded.controls[source + " destination"].display;
+    return [{
+      id: source, source, depth: amount, direct: true, path: destination,
+      target: targetKeys[storedDestination] ?? storedDestination,
+    }];
   });
+  const modulationRows = [...(routes ?? []), ...directLfoRoutes];
+  const selectedRoute = modulationRows.find(r => (r.id ?? r.slot) === route);
   const routedLfo = selectedRoute?.path?.match(/^(LFO [12]) (?:Amount|Freq)$/)?.[1];
   const routedLfoDestination = lfoDestinations[routedLfo];
   function arrow(event) {
@@ -921,7 +927,7 @@ export function App({
               <div className="bottom">
                 <section>
                   <h2>Modulation matrix</h2>
-                  {routes ? (
+                  {routes || directLfoRoutes.length ? (
                     <>
                       <table>
                         <thead>
@@ -934,9 +940,9 @@ export function App({
                           </tr>
                         </thead>
                         <tbody>
-                          {routes.map((r) => (
-                            <tr key={r.slot}>
-                              <td>{r.slot}</td>
+                          {modulationRows.map((r) => (
+                            <tr key={r.id ?? r.slot}>
+                              <td>{r.direct ? <span title="Set by the LFO’s Dest control">—</span> : r.slot}</td>
                               <td>{r.source}</td>
                               <td>
                                 <i
@@ -946,16 +952,16 @@ export function App({
                                   }
                                   style={{
                                     "--depth":
-                                      (Math.abs(r.depth) / 127) * 50 + "%",
+                                      (Math.abs(r.depth ?? 0) / 127) * 50 + "%",
                                   }}
                                 />
                                 {r.depth > 0 ? "+" : ""}
-                                {r.depth}
+                                {r.depth ?? "—"}
                               </td>
                               <td>
                                 <button
                                   onClick={() => {
-                                    setRoute(r.slot);
+                                    setRoute(r.id ?? r.slot);
                                     inspect("");
                                   }}
                                 >
@@ -966,23 +972,12 @@ export function App({
                             </tr>
                           ))}
                         </tbody>
-                        {directLfoRoutes.length > 0 && (
-                          <tbody className="direct-lfo-routes">
-                            {directLfoRoutes.map(({ source, destination, amount }) => (
-                              <tr key={source}>
-                                <td>Direct</td>
-                                <td>{source}</td>
-                                <td>{amount ?? "—"} <small>base</small></td>
-                                <td>{destination}</td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        )}
                       </table>
                       {selectedRoute && (
                         <p className="detail" aria-live="polite">
                           {selectedRoute.source} →{" "}
                           {selectedRoute.path || selectedRoute.target}
+                          {selectedRoute.direct && <> · Base amount {selectedRoute.depth ?? "—"}</>}
                           {routedLfoDestination && routedLfoDestination !== "No Destination" && (
                             <> → {routedLfoDestination}</>
                           )}
@@ -997,7 +992,7 @@ export function App({
                         Show slots without an active route
                       </label>
                       {allSlots && (
-                        <p>Slots {Array.from({ length: 16 }, (_, i) => i + 1).filter(slot => !routes.some(r => r.slot === slot)).join(", ") || "none"} · No active route</p>
+                        <p>Slots {Array.from({ length: 16 }, (_, i) => i + 1).filter(slot => !routes?.some(r => r.slot === slot)).join(", ") || "none"} · No active route</p>
                       )}
                     </>
                   ) : (

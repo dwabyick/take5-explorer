@@ -295,3 +295,39 @@
 .take5-lfo-destination small {
   color: var(--panel-muted);
 }
+
+@media (min-width: 1050px) {
+  .take5-sections:has(.take5-overdrive) {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-areas:
+      "output lfo lfo2 clock effects effects"
+      "performance osc mixer filter reverb reverb"
+      "performance osc mixer filter env1 env1"
+      "performance osc mixer filter env2 env2";
+  }
+  .take5-sections:has(.take5-overdrive) .take5-overdrive { grid-area: output; }
+  .take5-sections:has(.take5-overdrive) .take5-lfo { grid-area: lfo; }
+  .take5-sections:has(.take5-overdrive) .take5-lfo2 { grid-area: lfo2; }
+  .take5-sections:has(.take5-overdrive) .take5-clock { grid-area: clock; }
+  .take5-sections:has(.take5-overdrive) .take5-effects { grid-area: effects; }
+  .take5-sections:has(.take5-overdrive) .take5-reverb { grid-area: reverb; }
+  .take5-sections:has(.take5-overdrive) .take5-performance { grid-area: performance; }
+  .take5-sections:has(.take5-overdrive) .take5-oscillators { grid-area: osc; }
+  .take5-sections:has(.take5-overdrive) .take5-mixer { grid-area: mixer; }
+  .take5-sections:has(.take5-overdrive) .take5-filter { grid-area: filter; }
+  .take5-sections:has(.take5-overdrive) .take5-env1 { grid-area: env1; }
+  .take5-sections:has(.take5-overdrive) .take5-envelope { grid-area: env2; }
+}
+.take5-reverb .take5-controls,
+.take5-env1 .take5-controls,
+.take5-envelope .take5-controls {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+@media (min-width: 1050px) {
+  .take5-effects .take5-controls,
+  .take5-reverb .take5-controls,
+  .take5-env1 .take5-controls,
+  .take5-envelope .take5-controls {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}

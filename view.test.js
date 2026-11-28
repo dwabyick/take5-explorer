@@ -16,7 +16,7 @@ test("direct links render the right library, evidence and hardware-independent c
     assert.match(view("wheel-study"), /Wheel vibrato/);
     assert.match(view("pressure-study"), /Pressure brass/);
     assert.match(view("203"), /<h1>Bandpassable Lead<\/h1>/);
-    assert.match(view("203"), /Factory parameters mapped/);
+    assert.match(view("203"), /Saved patch settings/);
     assert.match(view("bad-link"), /<h1>Wheel vibrato<\/h1>/);
   } finally {
     await server.close();
