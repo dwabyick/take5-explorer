@@ -525,6 +525,14 @@ export function App({
     path: destination,
   }));
   const selectedRoute = routes?.find((r) => r.slot === route);
+  const lfoDestinations = Object.fromEntries(
+    ["LFO 1", "LFO 2"].map(name => {
+      const destination = decoded?.controls[name + " destination"]?.display;
+      return [name, destination === "Osc All Fine Freq" ? "Both oscillators’ fine pitch" : destination];
+    })
+  );
+  const routedLfo = selectedRoute?.path?.match(/^(LFO [12]) (?:Amount|Freq)$/)?.[1];
+  const routedLfoDestination = lfoDestinations[routedLfo];
   function arrow(event) {
     if (
       !["ArrowDown", "ArrowUp"].includes(event.key) ||
@@ -883,7 +891,7 @@ export function App({
                 </div>
               )}
               <Panel p={p} values={values} controls={decoded?.controls} control={control}
-                selectedRoute={selectedRoute} onControl={(key) => { inspect(key); setRoute(null); }} />
+                selectedRoute={selectedRoute} lfoDestinations={lfoDestinations} onControl={(key) => { inspect(key); setRoute(null); }} />
               <div id="patch-demo" className="patch-demo" hidden={!demos}>
                   {demos && (
                     <iframe
@@ -958,6 +966,9 @@ export function App({
                         <p className="detail" aria-live="polite">
                           {selectedRoute.source} →{" "}
                           {selectedRoute.path || selectedRoute.target}
+                          {routedLfoDestination && routedLfoDestination !== "No Destination" && (
+                            <> → {routedLfoDestination}</>
+                          )}
                         </p>
                       )}
                       <label>

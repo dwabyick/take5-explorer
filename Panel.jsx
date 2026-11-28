@@ -65,7 +65,7 @@ function Keybed({ source }) {
   );
 }
 
-export default function Panel({ p, values, controls, control, onControl, selectedRoute }) {
+export default function Panel({ p, values, controls, control, onControl, selectedRoute, lfoDestinations }) {
   const renderControl = (name) => (
     <Control
       key={name}
@@ -97,6 +97,13 @@ export default function Panel({ p, values, controls, control, onControl, selecte
           <section className={`take5-section take5-${id}`} key={id} data-source={selectedRoute?.source === title || undefined}>
             <h3>{title}{subtitle && <small>{subtitle}</small>}{selectedRoute?.source === title && <small className="take5-source-label">Route source</small>}</h3>
             <div className="take5-controls">{keys.filter(name => controls || values[name] != null).map(renderControl)}</div>
+            {id === "lfo" && lfoDestinations?.[title] && (
+              <p className="take5-lfo-destination">
+                <span>Destination</span>
+                <strong>{lfoDestinations[title]}</strong>
+                {controls.Amount?.raw === 0 && <small>Base amount 0</small>}
+              </p>
+            )}
             {id === "filter" && renderControl("Key track")}
           </section>
         ))}

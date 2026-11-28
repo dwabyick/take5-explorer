@@ -280,3 +280,18 @@
   .take5-oscillators { grid-column: 1 / -1; }
   .take5-effects .take5-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+.take5-lfo-destination {
+  display: grid;
+  gap: .12rem;
+  margin: .35rem 0 0;
+  padding: .4rem .25rem .15rem;
+  border-top: 1px solid var(--panel-line);
+  font-size: .76rem;
+  line-height: 1.3;
+}
+
+.take5-lfo-destination span,
+.take5-lfo-destination small {
+  color: var(--panel-muted);
+}
